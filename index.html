@@ -545,7 +545,7 @@ avgAll.onclick = () => { const on=avgPg.size<breaks.length; avgPg.clear();
 editMode.onchange = () => { document.body.classList.toggle('edit', editMode.checked); units.length && render(); };
 
 async function load(){
-  const doc = await U.getDocument(await buf.arrayBuffer()).promise;
+  const doc = await U.getDocument({ data: await buf.arrayBuffer(), isEvalSupported: false }).promise;
   srcFonts.clear(); fontWarned=false; paleV=[];
   // body.free 決定側欄顯示哪一組。原本只在 freeMode.onchange 設定，瀏覽器重新整理後
   // 還原勾選狀態不會觸發 change，會排出自由編輯版面卻套著表格模式的側欄。
