@@ -61,8 +61,6 @@
   #ctl .lbl{color:var(--dim)}
   #ctl select,#side select{font:inherit;height:var(--ch);padding:0 8px 0 8px;border:0;border-radius:var(--r-sm);
        background:var(--fld);color:var(--ink);max-width:100%;transition:background .15s}
-  /* 群標題：說明這一組的「操作範圍」，小而淡，不搶控制項 */
-  #ctl .gt{font-size:11px;color:var(--dim);white-space:nowrap}
   #ctl .lbl b{font-weight:600;color:var(--ink)}
   /* 目前檔名：只佔一行、太長就截字，滑過去看完整名稱（原生 file input 會把工具列撐歪） */
   #fname{max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim);font-size:12px}
@@ -98,16 +96,21 @@
   body.sideOff #side>*{display:none}
   /* 一區一個主題，區內每一列都是「左邊說明、右邊控制項」，靠同一條右緣對齊。
      原本用 flex-wrap 讓每個 label 自己找位置，控制項就散成好幾種縮排 */
-  #side section{display:flex;flex-direction:column;gap:8px;
-                padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--line)}
-  #side section:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
-  #side h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--ink);
-           display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  #side details{padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid var(--line)}
+  #side details:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+  #side details>:not(summary){margin-top:8px}
+  #side details>button{width:100%}
+  #side summary{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--ink);cursor:pointer;border-radius:4px;
+           display:flex;align-items:baseline;gap:6px}
+  #side summary::-webkit-details-marker{display:none}
+  #side summary::before{content:"▸";color:var(--dim)}
+  #side details[open]>summary::before{content:"▾"}
+  #side summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   /* 群標題右邊那行小字說的是這一組「動到什麼範圍」 */
-  #side h3 em{font-style:normal;font-size:11px;font-weight:400;color:var(--dim);text-align:right}
+  #side summary em{margin-left:auto;font-style:normal;font-size:11px;font-weight:400;color:var(--dim);text-align:right}
   #side .r{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
            min-height:var(--ch);color:var(--dim);white-space:nowrap}
-  #side .r>span:first-child{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #side .r>span:first-child:not(.ctl2){flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
   /* 一列裡有多個控制項時（上／下邊界）整串靠右排，不跟左邊的說明搶位置 */
   #side .ctl2{display:inline-flex;align-items:center;gap:4px;color:var(--dim);flex:0 0 auto}
   /* 命名避開 .row —— 那是頁面上「資料列」的 class，本身是 position:absolute */
@@ -117,13 +120,15 @@
   #side .grp2{display:flex;flex-direction:column;gap:8px;width:100%}
   /* 側欄的分段控制項撐滿整個寬度，兩三個選項各佔一半 */
   #side .sgrp{display:flex}
+  #side .sgrp button{flex:1 1 auto;padding:0 4px}
   #side .sgrp label{flex:1 1 0;justify-content:center;height:calc(var(--ch) - 4px);color:var(--ink)}
   #side label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:var(--dim)}
   #side input[type=checkbox]:not(.sw),#side input[type=radio]{accent-color:var(--acc);margin:0}
   #side input[type=text]{background:var(--fld);color:var(--ink)}
   #side #fq{flex:1 1 auto;min-width:0;text-align:left}
   #side select{max-width:11em}
-  #side .lbl{color:var(--dim);font-size:11px;line-height:1.5}
+  #side .lbl{display:block;color:var(--dim);font-size:11px;line-height:1.5}
+  #side .lbl:empty{display:none}
   /* 開關：HeroUI 的 switch 造型。勾選狀態用滑軌顏色表示，比一個小方框好認 */
   #side .sw{-webkit-appearance:none;appearance:none;position:relative;flex:0 0 auto;width:40px;height:22px;margin:0;
             border-radius:999px;background:var(--sw-off);cursor:pointer;transition:background .15s}
@@ -202,7 +207,10 @@
   .fsel{outline:1px solid #ea4335!important;outline-offset:1px;background:#fce8e6cc}
   @media print{.fsel,body.free .seg,body.free .ln{outline:none!important;background:none}
                 body.free .ln{background:#000}}
-  /* 選擇器要帶 #ctl／#side：#ctl label 與 #side section 都含 id，特異性比裸 .tbl 高 */
+  /* 現在用不到的欄位先不顯示：檢查沒開的門檻、合計沒貼地線的距離、選文字時的線條欄位（反之亦然） */
+  body:not(.chk) #side .chkopt,#side details:has(#sink:not(:checked)) .dep,
+  body.cat-t #side #lnEd,body.cat-t #side #lnAl,body.cat-l #side #fnEd{display:none}
+  /* 選擇器要帶 #ctl／#side：#ctl label 與 #side details 都含 id，特異性比裸 .tbl 高 */
   body.free #ctl .tbl,body.free #side .tbl,body:not(.free) #freeG,body.free #fnAllLbl{display:none}
   .gd{position:absolute;left:0;width:100%;border-top:1px dashed #ea4335;pointer-events:none}
   @media print{.gd{display:none}}
@@ -240,7 +248,7 @@
   button:active:not(:disabled){background:var(--btn-a);transform:scale(.97)}
   button:disabled{opacity:.5;cursor:default}
   /* 窄視窗先把檔名讓掉，工具列就不會提早換行（檔名是唯一「長度不可控」的東西） */
-  @media (max-width:1180px){#fname{max-width:9em}}
+  @media (max-width:1320px){#fname{max-width:9em}}
   @media (max-width:1020px){#fname{display:none}}
   @media (max-width:720px){#ctl{padding:7px 10px}#ctl .g{padding:0 7px}}
   @media print{
@@ -248,12 +256,12 @@
     body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #ctl,#side,.brk,#drop{display:none}
     #wrap{display:block}
-    #out{zoom:1}                       /* 畫面縮放只是預覽，印出來一律原尺寸 */
+    #out{zoom:1!important}             /* 畫面縮放只是預覽，印出來一律原尺寸。縮放寫在 inline style，沒有 !important 蓋不掉 */
     /* 這裡少一項就會每頁多吐一張空白紙：頁面盒剛好等於 A4，外圍任何留白都會溢位 */
     html,body,#out{width:auto;padding:0;margin:0;overflow:hidden}
     .blk{display:block;width:auto;min-width:0;margin:0;padding:0}   /* 畫面上的 fit-content 不能帶進列印 */
     .sheet{display:block;gap:0;margin:0;padding:0;width:auto}   /* 畫面用的置中不能帶進列印，會撐寬版面 */
-    .page{box-shadow:none;margin:0;break-after:page;break-inside:avoid}
+    .page{box-shadow:none;margin:0;transform:none!important;break-after:page;break-inside:avoid}   /* transform 是螢幕像素對齊用的，也是 inline */
     .blk:last-child .sheet .page:last-child{break-after:avoid}   /* 不然結尾會多一張空白頁 */
   }
 </style>
@@ -270,16 +278,14 @@
     <label class="tbl"><input type="checkbox" id="spread"> 對開表</label>
     <label id="freeLbl" title="不分列不分頁，整份原樣攤開，只搬移／編輯文字方塊與線條"><input type="checkbox" id="freeMode"> 自由編輯</label>
   </span>
-  <span class="g tbl">
-    <span class="gt">編輯</span>
-    <button id="bu" class="dyn" onclick="undo()" title="復原 (⌘Z)">↩ 復原</button>
-    <button id="br" class="dyn" onclick="redo()" title="重做 (⇧⌘Z)">↪ 重做</button>
+  <span class="g">
+    <button id="bu" class="dyn" onclick="undo()" title="復原 (⌘Z)">↩</button>
+    <button id="br" class="dyn" onclick="redo()" title="重做 (⇧⌘Z)">↪</button>
   </span>
   <span class="g">
-    <span class="gt">檢視</span>
     <span class="sgrp">
-      <button onclick="fit('w')" data-fit="w" title="縮放到符合頁寬（對開表算左右兩頁的總寬）">符合頁寬</button>
-      <button onclick="fit('h')" data-fit="h" title="縮放到一頁的高度剛好塞進視窗">符合頁高</button>
+      <button onclick="fit('w')" data-fit="w" title="縮放到符合頁寬（對開表算左右兩頁的總寬）">頁寬</button>
+      <button onclick="fit('h')" data-fit="h" title="縮放到一頁的高度剛好塞進視窗">頁高</button>
       <button onclick="fit(0)" data-fit="0" title="回到原尺寸">100%</button>
     </span>
   </span>
@@ -290,7 +296,7 @@
     </span>
     <span class="g">
       <button id="blang" title="Switch interface language / 切換介面語言">EN</button>
-      <button id="btheme" class="dyn" title="切換亮色／深色介面（只影響工具列與面板，頁面本身一律白底）">☀ 亮色</button>
+      <button id="btheme" class="dyn" title="切換亮色／深色介面（只影響工具列與面板，頁面本身一律白底）">☀</button>
       <button id="sideTog" class="dyn" title="收合／展開左側設定面板">◀ 設定</button>
     </span>
   </span>
@@ -298,26 +304,16 @@
 
 <div id="wrap">
   <aside id="side">
-    <section class="tbl">
-      <h3>版面<em>整份套用</em></h3>
-      <label class="r" title="表身上方留白，避免字壓到天線">上邊界<span class="ctl2"><input type="number" id="padT" value="2" min="0" max="60" step="1">pt</span></label>
-      <label class="r" title="表身下方留白，避免字壓到地線">下邊界<span class="ctl2"><input type="number" id="padB" value="2" min="0" max="60" step="1">pt</span></label>
-      <label class="r" title="列高再怎麼壓縮都不低於這個值">最小列高<span class="ctl2"><input type="number" id="minLh" value="0" min="0" max="60" step="0.5">pt</span></label>
-      <label class="r" title="列高被拉開時，文字落在上下兩列的中間，而不是貼著自己那條基線">文字置中<input type="checkbox" id="vmid" class="sw" checked></label>
-      <label class="r" title="最後一頁列不滿時，尾端的合計／總計列沉到地線上方，中間留白（預設開：末頁的地線由表尾註決定，合計列就貼在那條線上方）">合計貼地線<input type="checkbox" id="sink" class="sw" checked></label>
-      <label class="r" title="合計／總計列離地線留多少（預設＝半個列高；0＝只留「下邊界」）">合計離地線<span class="ctl2"><input type="number" id="sinkGap" value="0" min="0" max="60" step="1">pt</span></label>
-      <label class="r" id="fnAllLbl" title="整份套用同一個字型，Windows／Mac 看到的結果就一致；「（原樣）」＝每個字保留原檔字型">整份字型<select id="fnAll"></select></label>
-    </section>
-    <section class="tbl">
-      <h3>分頁<em>整份套用</em></h3>
+    <details id="pgG" class="tbl" open>
+      <summary>分頁<em>整份套用</em></summary>
       <button id="avgAll" class="dyn" title="所有頁面的列都平均分佈到表身底端">平均列高：全部頁面</button>
       <span class="srow">
         <button id="freeze" title="把目前每一個分頁點都鎖起來，之後不會被推拉動到">🔒 凍結分頁</button>
         <button id="unfreeze" title="解開所有鎖定的分頁點（分頁位置不變）">🔓 清除鎖定</button>
       </span>
-    </section>
-    <section class="tbl">
-      <h3>選取的列<em>先在頁面上點選</em></h3>
+    </details>
+    <details id="selG" class="tbl" open>
+      <summary>選取的列<em>先在頁面上點選</em></summary>
       <span class="srow">
         <button onclick="group()" title="把選取的連續列綁成一組，分頁不會拆開">組成群組</button>
         <button onclick="ungroup()" title="解除選取列的群組">解除群組</button>
@@ -326,21 +322,9 @@
         <button onclick="sel.clear();render()" title="取消目前的列選取">取消選取</button>
         <label id="edLbl" title="點格子直接改字"><input type="checkbox" id="editMode"> 編輯文字</label>
       </span>
-    </section>
-    <section id="alignG" title="表格模式：按住修飾鍵點格子選取；自由編輯：直接選文字方塊。再按對齊鈕">
-      <h3>對齊<em class="tbl"><b id="kAlt">Alt</b>＋點選格子</em></h3>
-      <span class="srow">
-        <button onclick="align('l')" title="靠左對齊">靠左</button>
-        <button onclick="align('c')" title="水平置中">置中</button>
-        <button onclick="align('r')" title="靠右對齊">靠右</button>
-      </span>
-      <span class="srow">
-        <button onclick="align('d')" title="水平均分，字與字的間隔一樣寬">均分</button>
-        <button onclick="align('col')" title="依欄線置中">依欄線</button>
-      </span>
-    </section>
-    <section id="freeG">
-      <h3>自由編輯<em>選取的物件</em></h3>
+    </details>
+    <details id="freeG" open>
+      <summary>自由編輯<em>選取的物件</em></summary>
       <span class="sgrp">
         <label><input type="radio" name="cat" value="t" checked> 文字方塊</label>
         <label><input type="radio" name="cat" value="l"> 線條</label>
@@ -351,20 +335,38 @@
         <label class="r"><span>線 長</span><span class="ctl2"><input type="number" id="lnLen" step="0.5">pt</span></label>
         <label class="r"><span>粗</span><span class="ctl2"><input type="number" id="lnTh" step="0.25" min="0.25">pt</span></label>
       </span>
-      <span class="srow">
+      <span class="srow" id="lnAl">
         <button onclick="alignLine(0)" title="選取的線拉到同一個起點（左端／上端），另一端不動">齊頭</button>
         <button onclick="alignLine(1)" title="選取的線拉到同一個終點（右端／下端），另一端不動">齊尾</button>
-        <button id="delObj" title="刪除選取物件（Delete）">刪除</button>
       </span>
       <span class="srow">
-        <button onclick="fundoF()" id="fbu" title="復原">↩ 復原</button>
-        <button onclick="fredoF()" id="fbr" title="重做">↪ 重做</button>
+        <button id="delObj" title="刪除選取物件（Delete）">刪除</button>
         <button onclick="saveFree()" title="把目前的自由編輯結果存成 .json，之後拖回來就能接著改（不需要原始 PDF）">存檔</button>
       </span>
       <span class="lbl">拖曳搬移・線兩端可拉長度・雙擊改字・方向鍵微調（Shift 大步）</span>
-    </section>
-    <section>
-      <h3>畫面<em>不會印出來</em></h3>
+    </details>
+    <details id="alignG" open title="表格模式：按住修飾鍵點格子選取；自由編輯：直接選文字方塊。再按對齊鈕">
+      <summary>對齊<em class="tbl"><b id="kAlt">Alt</b>＋點選格子</em></summary>
+      <span class="sgrp">
+        <button onclick="align('l')" title="靠左對齊">靠左</button>
+        <button onclick="align('c')" title="水平置中">置中</button>
+        <button onclick="align('r')" title="靠右對齊">靠右</button>
+        <button onclick="align('d')" title="水平均分，字與字的間隔一樣寬">均分</button>
+        <button onclick="align('col')" title="依欄線置中">欄線</button>
+      </span>
+    </details>
+    <details id="layG" class="tbl">
+      <summary>版面<em>整份套用</em></summary>
+      <label class="r" title="表身上方留白，避免字壓到天線">上邊界<span class="ctl2"><input type="number" id="padT" value="2" min="0" max="60" step="1">pt</span></label>
+      <label class="r" title="表身下方留白，避免字壓到地線">下邊界<span class="ctl2"><input type="number" id="padB" value="2" min="0" max="60" step="1">pt</span></label>
+      <label class="r" title="列高再怎麼壓縮都不低於這個值">最小列高<span class="ctl2"><input type="number" id="minLh" value="0" min="0" max="60" step="0.5">pt</span></label>
+      <label class="r" title="列高被拉開時，文字落在上下兩列的中間，而不是貼著自己那條基線">文字置中<input type="checkbox" id="vmid" class="sw" checked></label>
+      <label class="r" title="最後一頁列不滿時，尾端的合計／總計列沉到地線上方，中間留白（預設開：末頁的地線由表尾註決定，合計列就貼在那條線上方）">合計貼地線<input type="checkbox" id="sink" class="sw" checked></label>
+      <label class="r dep" title="合計／總計列離地線留多少（預設＝半個列高；0＝只留「下邊界」）">合計離地線<span class="ctl2"><input type="number" id="sinkGap" value="0" min="0" max="60" step="1">pt</span></label>
+      <label class="r" id="fnAllLbl" title="整份套用同一個字型，Windows／Mac 看到的結果就一致；「（原樣）」＝每個字保留原檔字型">整份字型<select id="fnAll"></select></label>
+    </details>
+    <details id="viewG">
+      <summary>搜尋・檢查<em>不會印出來</em></summary>
       <label class="r tbl" title="畫出表身上下界（只在畫面上，不會印出來）">輔助線<input type="checkbox" id="guide" class="sw" checked></label>
       <span class="srow">
         <input id="fq" type="text" placeholder="搜尋文字">
@@ -373,11 +375,11 @@
       </span>
       <span class="lbl dyn" id="fmsg"></span>
       <button id="chkB" onclick="chk()" title="標出被線壓到的字，以及原檔是白字／極淡字（印出來不會有標記）">檢查</button>
-      <label class="r" title="字框先往內縮這麼多才判定壓線；調大只留下壓得深的">容許<span class="ctl2"><input type="number" id="ovTol" value="0.5" min="0" max="6" step="0.25">pt</span></label>
-      <label class="r" title="原檔填色亮度 ≥ 此值就算白字（255＝純白）；調低會連淺灰字一起抓">白字門檻<span class="ctl2"><input type="number" id="whThr" value="230" min="128" max="255" step="5"></span></label>
+      <label class="r chkopt" title="字框先往內縮這麼多才判定壓線；調大只留下壓得深的">容許<span class="ctl2"><input type="number" id="ovTol" value="0.5" min="0" max="6" step="0.25">pt</span></label>
+      <label class="r chkopt" title="原檔填色亮度 ≥ 此值就算白字（255＝純白）；調低會連淺灰字一起抓">白字門檻<span class="ctl2"><input type="number" id="whThr" value="230" min="128" max="255" step="5"></span></label>
       <span class="lbl dyn" id="cmsg"></span>
       <button id="diagB" title="把這份檔的結構統計（頁數、紙張、框線條數、列數…）複製起來，貼進回報用。只有數字，不含檔案內容">複製診斷資訊</button>
-    </section>
+    </details>
   </aside>
   <div id="out"></div>
 </div>
@@ -398,8 +400,8 @@
     <p class="lim">整本 10-K、年報這類多節文件不適用</p>
   </div>
   <div id="err"></div>
-  <p class="dyn">範例：<select id="exSel"><option value="">選一份預算表 PDF 直接載入…</option><option value="00-綜計-OF-01-IS.pdf">作業基金收支餘絀綜計表</option><option value="00-綜計-02-SF-01-IS-1150812.pdf" data-s>特別收入基金來源、用途及餘絀綜計表（對開）</option><option value="03-參考-OF-01-主要營運.pdf">主要營運項目分析表</option><option value="03-參考-OF-03-用人費用.pdf" data-s>用人費用明細表（對開）</option><option value="03-參考-OF-04-員工人數.pdf">員工人數明細表</option><option value="03-參考-OF-05-固資來源.pdf" data-s>固定資產建設改良擴充與資金來源綜計表（對開）</option><option value="03-參考-OF-06-固資成本效益.pdf" data-s>固定資產計畫及成本效益分析綜計表（對開）</option><option value="03-參考-OF-07-長債.pdf">長期債務舉借及償還綜計表</option><option value="03-參考表-01-OF-08-基金-1150812.pdf" data-s>基金數額增減綜計表（對開）</option><option value="03-參考表-02-SF-01-主要營運-1150812.pdf" data-s>主要業務計畫分析表（對開）</option></select></p>
-  <small>只吃文字型 PDF，掃描檔沒有文字圖層。表格需有橫貫全寬的天地線；無框線的純文字文件也可以，邊界改由內容決定。自由編輯的 .json 存檔也可以拖進來。<br>
+  <p>範例：<select id="exSel"><option value="">選一份預算表 PDF 直接載入…</option><option value="00-綜計-OF-01-IS.pdf">作業基金收支餘絀綜計表</option><option value="00-綜計-02-SF-01-IS-1150812.pdf" data-s>特別收入基金來源、用途及餘絀綜計表（對開）</option><option value="03-參考-OF-01-主要營運.pdf">主要營運項目分析表</option><option value="03-參考-OF-03-用人費用.pdf" data-s>用人費用明細表（對開）</option><option value="03-參考-OF-04-員工人數.pdf">員工人數明細表</option><option value="03-參考-OF-05-固資來源.pdf" data-s>固定資產建設改良擴充與資金來源綜計表（對開）</option><option value="03-參考-OF-06-固資成本效益.pdf" data-s>固定資產計畫及成本效益分析綜計表（對開）</option><option value="03-參考-OF-07-長債.pdf">長期債務舉借及償還綜計表</option><option value="03-參考表-01-OF-08-基金-1150812.pdf" data-s>基金數額增減綜計表（對開）</option><option value="03-參考表-02-SF-01-主要營運-1150812.pdf" data-s>主要業務計畫分析表（對開）</option></select></p>
+  <small>只吃文字型 PDF（掃描檔不行），也可以拖回自由編輯的 .json 存檔。<br>
   檔案不會上傳，全部在你這台電腦的瀏覽器裡處理。</small>
 </div>
 
@@ -411,14 +413,14 @@
 const LANG_KEY='prs:lang';
 let LANG='zh'; try{ LANG=localStorage.getItem(LANG_KEY)==='en'?'en':'zh'; }catch(e){}
 const T=(zh,en)=>LANG==='en'?en:zh;
-const EN={"跳過前面的封面／目次，從這一頁開始讀": "Skip the cover / table of contents and start reading from this page","不分列不分頁，整份原樣攤開，只搬移／編輯文字方塊與線條": "No rows, no pagination — the whole document laid out as-is; just move and edit text boxes and lines","縮放到符合頁寬（對開表算左右兩頁的總寬）": "Zoom to fit page width (spreads count both halves)","縮放到一頁的高度剛好塞進視窗": "Zoom so one page fits the window height","回到原尺寸": "Back to 100%","切換亮色／深色介面（只影響工具列與面板，頁面本身一律白底）": "Toggle light / dark UI (toolbar and panel only — pages stay white)","收合／展開左側設定面板": "Collapse / expand the settings panel","表身上下留白，避免字壓到天地線": "Padding above and below the table body so text does not touch the top/bottom rules","列高再怎麼壓縮都不低於這個值": "Row height never compresses below this value","列高被拉開時，文字落在上下兩列的中間，而不是貼著自己那條基線": "When rows are spread out, centre the text between rows instead of sitting on its own baseline","最後一頁列不滿時，尾端的合計／總計列沉到地線上方，中間留白（預設開：末頁的地線由表尾註決定，合計列就貼在那條線上方）": "When the last page is not full, sink the trailing total rows onto the bottom rule and leave the gap in the middle (on by default: the last page's rule comes from the footnote block, so the total rows end up just above it)","整份套用同一個字型，Windows／Mac 看到的結果就一致；「（原樣）」＝每個字保留原檔字型": "Apply one font to the whole document so Windows and Mac match; \"(as-is)\" keeps each glyph’s original font","所有頁面的列都平均分佈到表身底端": "Spread rows evenly down to the bottom of the table body on every page","把目前每一個分頁點都鎖起來，之後不會被推拉動到": "Lock every current page break so later pushes and pulls cannot move it","解開所有鎖定的分頁點（分頁位置不變）": "Unlock all locked page breaks (positions stay put)","表尾註第一列距地線多遠（只影響註，與上下邊界無關）": "Distance from the bottom rule to the first footnote line (footnotes only, unrelated to margins)","把改過字的表尾註那一條重新斷行（沒改過的一字不動，連原檔的行尾都留著）；對開表會跨兩張紙接排": "Re-wrap the footnote items whose text you edited (untouched ones stay exactly as in the source); spreads flow across both sheets","把選取的連續列綁成一組，分頁不會拆開": "Bind the selected consecutive rows into one group so a page break cannot split them","解除選取列的群組": "Ungroup the selected rows","取消目前的列選取": "Clear the current row selection","點格子直接改字": "Click a cell to edit its text","表格模式：按住修飾鍵點格子選取；自由編輯：直接選文字方塊。再按對齊鈕": "Table mode: hold the modifier key and click cells; free edit: select text boxes directly. Then press an align button","靠左對齊": "Align left","水平置中": "Centre horizontally","靠右對齊": "Align right","水平均分": "Distribute horizontally","依欄線置中": "Centre between column rules","選到文字方塊才能改": "Available when a text box is selected","選到線條才能改": "Available when a line is selected","選取的線拉到同一個起點（左端／上端），另一端不動": "Move the selected lines to a common start (left / top); the other end stays","選取的線拉到同一個終點（右端／下端），另一端不動": "Move the selected lines to a common end (right / bottom); the other end stays","刪除選取物件（Delete）": "Delete the selected objects (Delete)","復原": "Undo","重做": "Redo","把目前的自由編輯結果存成 .json，之後拖回來就能接著改（不需要原始 PDF）": "Save the current free-edit result as .json; drop it back in later to keep editing (no original PDF needed)","畫出表身上下界（只在畫面上，不會印出來）": "Draw the table body bounds on screen only (never printed)","搜尋文字": "Find text","上一個 (Shift+Enter)": "Previous (Shift+Enter)","下一個 (Enter)": "Next (Enter)","標出被線壓到的字，以及原檔是白字／極淡字（印出來不會有標記）": "Mark glyphs clipped by rules, and text that is white / near-white in the source (marks are not printed)","字框先往內縮這麼多才判定壓線；調大只留下壓得深的": "Shrink the glyph box by this much before testing for clipping; raise it to keep only deep overlaps","原檔填色亮度 ≥ 此值就算白字（255＝純白）；調低會連淺灰字一起抓": "Source fill brightness at or above this counts as white text (255 = pure white); lower it to catch light grey too","檔案": "File","起始頁": "Start page","對開表": "Spread","自由編輯": "Free edit","檢視": "View","符合頁寬": "Fit width","符合頁高": "Fit height","列印 / 存成 PDF": "Print / Save as PDF","版面": "Layout","整份套用": "whole document","邊界 上": "Margin top","下": "bottom","最小列高": "Min row height","文字置中": "Centre text","合計貼地線": "Sink totals to bottom rule","整份字型": "Document font","分頁": "Pagination","🔒 凍結分頁": "🔒 Freeze breaks","🔓 清除鎖定": "🔓 Clear locks","表尾註": "Footnotes","註起始": "Note offset","重排備註": "Re-wrap notes","選取的列": "Selected rows","先在頁面上點選": "click on the page first","組成群組": "Group","解除群組": "Ungroup","取消選取": "Clear selection","編輯文字": "Edit text","對齊": "Align","＋點選格子": " + click cells","選取的物件": "selected objects","文字方塊": "Text box","線條": "Line","字型": "Font","線 長": "Line length","粗": "width","齊頭": "Align starts","齊尾": "Align ends","刪除": "Delete","存檔": "Save","拖曳搬移・線兩端可拉長度・雙擊改字・方向鍵微調（Shift 大步）": "Drag to move · drag a line end to resize · double-click to edit · arrow keys nudge (Shift = bigger step)","複製診斷資訊": "Copy diagnostics", "把這份檔的結構統計（頁數、紙張、框線條數、列數…）複製起來，貼進回報用。只有數字，不含檔案內容": "Copies this file's structural stats (pages, paper size, rule counts, row counts…) for a bug report. Numbers only — no document content", "畫面": "Screen","不會印出來": "not printed","輔助線": "Guides","檢查": "Check","容許": "Tolerance","白字門檻": "White threshold","把 PDF 拖進來": "Drop a PDF here", "調整單一張連續表格的分頁": "Repaginate one continuous table", "——只改哪幾列落在哪一頁，版面不動": " — only which rows land on which page changes; the layout does not", "整本 10-K、年報這類多節文件不適用": "Not for whole 10-Ks, annual reports or other multi-section documents", "用途：調整單一張連續表格的分頁——哪幾列落在哪一頁。\n不適用：整本 10-K、年報、報告書這種多節文件（沒有單一張表可分，會被攤成幾千個無意義的「列」）。\n需要：文字型 PDF（掃描檔沒有文字圖層）。表格最好有橫貫全寬的天地線；沒有框線的純文字文件也能開，邊界改由內容決定。": "What it is for: repaginating one continuous table — which rows land on which page.\nWhat it is not for: a whole 10-K, annual report or other multi-section document (there is no single table to repaginate; it flattens into thousands of meaningless rows).\nWhat it needs: a text-based PDF (scans have no text layer). The table should ideally have full-width top and bottom rules; borderless plain-text documents also open, with bounds taken from the content.","或": "or ","點這裡選檔案": "click to choose a file","天地線、欄線、頁首、字型與框線粗細全部從原檔讀出來": "Top/bottom rules, column rules, headers, fonts and line widths all come from the source file","只調整資料列落在哪一頁，版面不動": "Only which page each row lands on changes — the layout does not","只吃文字型 PDF，掃描檔沒有文字圖層。表格需有橫貫全寬的天地線；無框線的純文字文件也可以，邊界改由內容決定。自由編輯的 .json 存檔也可以拖進來。": "Text-based PDFs only — scans have no text layer. Tables need full-width top and bottom rules; borderless plain-text documents also work, with bounds taken from the content. Free-edit .json saves can be dropped in too.","檔案不會上傳，全部在你這台電腦的瀏覽器裡處理。": "Nothing is uploaded — everything runs in the browser on your own machine.",
+const EN={"跳過前面的封面／目次，從這一頁開始讀": "Skip the cover / table of contents and start reading from this page","不分列不分頁，整份原樣攤開，只搬移／編輯文字方塊與線條": "No rows, no pagination — the whole document laid out as-is; just move and edit text boxes and lines","縮放到符合頁寬（對開表算左右兩頁的總寬）": "Zoom to fit page width (spreads count both halves)","縮放到一頁的高度剛好塞進視窗": "Zoom so one page fits the window height","回到原尺寸": "Back to 100%","切換亮色／深色介面（只影響工具列與面板，頁面本身一律白底）": "Toggle light / dark UI (toolbar and panel only — pages stay white)","收合／展開左側設定面板": "Collapse / expand the settings panel","表身上下留白，避免字壓到天地線": "Padding above and below the table body so text does not touch the top/bottom rules","列高再怎麼壓縮都不低於這個值": "Row height never compresses below this value","列高被拉開時，文字落在上下兩列的中間，而不是貼著自己那條基線": "When rows are spread out, centre the text between rows instead of sitting on its own baseline","最後一頁列不滿時，尾端的合計／總計列沉到地線上方，中間留白（預設開：末頁的地線由表尾註決定，合計列就貼在那條線上方）": "When the last page is not full, sink the trailing total rows onto the bottom rule and leave the gap in the middle (on by default: the last page's rule comes from the footnote block, so the total rows end up just above it)","整份套用同一個字型，Windows／Mac 看到的結果就一致；「（原樣）」＝每個字保留原檔字型": "Apply one font to the whole document so Windows and Mac match; \"(as-is)\" keeps each glyph’s original font","所有頁面的列都平均分佈到表身底端": "Spread rows evenly down to the bottom of the table body on every page","把目前每一個分頁點都鎖起來，之後不會被推拉動到": "Lock every current page break so later pushes and pulls cannot move it","解開所有鎖定的分頁點（分頁位置不變）": "Unlock all locked page breaks (positions stay put)","表尾註第一列距地線多遠（只影響註，與上下邊界無關）": "Distance from the bottom rule to the first footnote line (footnotes only, unrelated to margins)","把改過字的表尾註那一條重新斷行（沒改過的一字不動，連原檔的行尾都留著）；對開表會跨兩張紙接排": "Re-wrap the footnote items whose text you edited (untouched ones stay exactly as in the source); spreads flow across both sheets","把選取的連續列綁成一組，分頁不會拆開": "Bind the selected consecutive rows into one group so a page break cannot split them","解除選取列的群組": "Ungroup the selected rows","取消目前的列選取": "Clear the current row selection","點格子直接改字": "Click a cell to edit its text","表格模式：按住修飾鍵點格子選取；自由編輯：直接選文字方塊。再按對齊鈕": "Table mode: hold the modifier key and click cells; free edit: select text boxes directly. Then press an align button","靠左對齊": "Align left","水平置中": "Centre horizontally","靠右對齊": "Align right","水平均分": "Distribute horizontally","依欄線置中": "Centre between column rules","選到文字方塊才能改": "Available when a text box is selected","選到線條才能改": "Available when a line is selected","選取的線拉到同一個起點（左端／上端），另一端不動": "Move the selected lines to a common start (left / top); the other end stays","選取的線拉到同一個終點（右端／下端），另一端不動": "Move the selected lines to a common end (right / bottom); the other end stays","刪除選取物件（Delete）": "Delete the selected objects (Delete)","復原": "Undo","重做": "Redo","把目前的自由編輯結果存成 .json，之後拖回來就能接著改（不需要原始 PDF）": "Save the current free-edit result as .json; drop it back in later to keep editing (no original PDF needed)","畫出表身上下界（只在畫面上，不會印出來）": "Draw the table body bounds on screen only (never printed)","搜尋文字": "Find text","上一個 (Shift+Enter)": "Previous (Shift+Enter)","下一個 (Enter)": "Next (Enter)","標出被線壓到的字，以及原檔是白字／極淡字（印出來不會有標記）": "Mark glyphs clipped by rules, and text that is white / near-white in the source (marks are not printed)","字框先往內縮這麼多才判定壓線；調大只留下壓得深的": "Shrink the glyph box by this much before testing for clipping; raise it to keep only deep overlaps","原檔填色亮度 ≥ 此值就算白字（255＝純白）；調低會連淺灰字一起抓": "Source fill brightness at or above this counts as white text (255 = pure white); lower it to catch light grey too","檔案": "File","起始頁": "Start page","對開表": "Spread","自由編輯": "Free edit","頁寬": "Width","頁高": "Height","列印 / 存成 PDF": "Print / PDF","版面": "Layout","整份套用": "whole document","邊界 上": "Margin top","下": "bottom","最小列高": "Min row height","文字置中": "Centre text","合計貼地線": "Sink totals to bottom rule","整份字型": "Document font","分頁": "Pagination","🔒 凍結分頁": "🔒 Freeze","🔓 清除鎖定": "🔓 Unlock","表尾註": "Footnotes","註起始": "Note offset","重排備註": "Re-wrap notes","選取的列": "Selected rows","先在頁面上點選": "click on the page first","組成群組": "Group","解除群組": "Ungroup","取消選取": "Clear selection","編輯文字": "Edit text","對齊": "Align","＋點選格子": " + click cells","選取的物件": "selected objects","文字方塊": "Text box","線條": "Line","字型": "Font","線 長": "Line length","粗": "width","齊頭": "Align starts","齊尾": "Align ends","刪除": "Delete","存檔": "Save","拖曳搬移・線兩端可拉長度・雙擊改字・方向鍵微調（Shift 大步）": "Drag to move · drag a line end to resize · double-click to edit · arrow keys nudge (Shift = bigger step)","複製診斷資訊": "Copy diagnostics", "把這份檔的結構統計（頁數、紙張、框線條數、列數…）複製起來，貼進回報用。只有數字，不含檔案內容": "Copies this file's structural stats (pages, paper size, rule counts, row counts…) for a bug report. Numbers only — no document content", "搜尋・檢查": "Find & check","不會印出來": "not printed","輔助線": "Guides","檢查": "Check","容許": "Tolerance","白字門檻": "White threshold","把 PDF 拖進來": "Drop a PDF here", "調整單一張連續表格的分頁": "Repaginate one continuous table", "——只改哪幾列落在哪一頁，版面不動": " — only which rows land on which page changes; the layout does not", "整本 10-K、年報這類多節文件不適用": "Not for whole 10-Ks, annual reports or other multi-section documents", "用途：調整單一張連續表格的分頁——哪幾列落在哪一頁。\n不適用：整本 10-K、年報、報告書這種多節文件（沒有單一張表可分，會被攤成幾千個無意義的「列」）。\n需要：文字型 PDF（掃描檔沒有文字圖層）。表格最好有橫貫全寬的天地線；沒有框線的純文字文件也能開，邊界改由內容決定。": "What it is for: repaginating one continuous table — which rows land on which page.\nWhat it is not for: a whole 10-K, annual report or other multi-section document (there is no single table to repaginate; it flattens into thousands of meaningless rows).\nWhat it needs: a text-based PDF (scans have no text layer). The table should ideally have full-width top and bottom rules; borderless plain-text documents also open, with bounds taken from the content.","或": "or ","點這裡選檔案": "click to choose a file","天地線、欄線、頁首、字型與框線粗細全部從原檔讀出來": "Top/bottom rules, column rules, headers, fonts and line widths all come from the source file","只調整資料列落在哪一頁，版面不動": "Only which page each row lands on changes — the layout does not","只吃文字型 PDF（掃描檔不行），也可以拖回自由編輯的 .json 存檔。": "Text-based PDFs only (no scans). Free-edit .json saves can be dropped in too.","檔案不會上傳，全部在你這台電腦的瀏覽器裡處理。": "Nothing is uploaded — everything runs in the browser on your own machine.",
 "開啟檔案": "Open file","開啟 PDF，或拖回自由編輯的 .json 存檔。檔案不會上傳": "Open a PDF, or drop a free-edit .json save back in. Nothing is uploaded",
+"範例：": "Samples: ","選一份預算表 PDF 直接載入…": "Pick a budget table PDF to load…",
 "上邊界": "Top margin","下邊界": "Bottom margin",
 "表身上方留白，避免字壓到天線": "Padding above the table body so text does not touch the top rule",
 "表身下方留白，避免字壓到地線": "Padding below the table body so text does not touch the bottom rule",
-"靠左": "Left","置中": "Centre","靠右": "Right","均分": "Even","依欄線": "By column",
+"靠左": "Left","置中": "Centre","靠右": "Right","均分": "Even","欄線": "Column",
 "水平均分，字與字的間隔一樣寬": "Spread the characters out evenly, with equal gaps",
-"編輯": "Edit","↩ 復原": "↩ Undo","↪ 重做": "↪ Redo",
 "合計離地線": "Gap above rule",
 "合計／總計列離地線留多少（預設＝半個列高；0＝只留「下邊界」）": "How far the total rows stay above the bottom rule (default: half a row height; 0 = the bottom margin only)",
 "表尾註整段往上移 1pt（地線跟著往上收）": "Move the whole footnote block up 1pt (the bottom rule follows)",
@@ -435,7 +437,7 @@ function applyLang(){
       n.nodeValue = LANG==='en' ? tr(origText.get(n)) : origText.get(n);
     }
     root.querySelectorAll('[title],[placeholder]').forEach(el=>{
-      if(el.closest('.dyn')) return;
+      if(el.closest('.dyn') && !EN[el.dataset.otitle||el.title]) return;   // 字典裡有的 title 照翻，其餘（檔名等）由 JS 自己管
       for(const a of ['title','placeholder']){
         if(!el.hasAttribute(a)) continue;
         const k='o'+a;
@@ -456,12 +458,12 @@ kAlt.textContent=KALT;
 function dynLabels(){
   bu.title=T('復原','Undo')+` (${KMOD}Z)`;
   br.title=T('重做','Redo')+` (${MAC?'⇧⌘Z':'Ctrl+Shift+Z'})`;
-  bu.textContent=T('↩ 復原','↩ Undo'); br.textContent=T('↪ 重做','↪ Redo');
+  bu.ariaLabel=bu.title; br.ariaLabel=br.title; btheme.ariaLabel=T('切換亮色／深色','Toggle light / dark');   // 只有圖示，名稱給螢幕報讀用
   setTheme(document.body.classList.contains('dark'));
   sideTog.textContent=T(document.body.classList.contains('sideOff')?'▶ 設定':'◀ 設定',
                         document.body.classList.contains('sideOff')?'▶ Settings':'◀ Settings');
   fillFonts();
-  units.length ? render() : status();
+  freeMode.checked && fpages.length ? renderFree() : units.length ? render() : status();
 }
 blang.onclick=blang2.onclick=ev=>{ ev.stopPropagation();   // 首頁那顆在拖曳區裡，點它不要順便開檔案對話框
   LANG=LANG==='en'?'zh':'en';
@@ -482,19 +484,23 @@ let buf=null;
 // load() 中間有多個 await，連續換檔／切對開會兩份同時跑、互相蓋掉全域狀態（列數、行高全亂）。
 // 排隊跑，最後一次的結果就是畫面上的結果。
 let loading=Promise.resolve();
-const queueLoad=()=>{ loading=loading.then(load, load).catch(e=>{ console.error(e); fail(T('讀不到這個 PDF：','Could not read this PDF: ')+(e.message||e)); }); };
+const queueLoad=(fn=load, file=buf)=>{ loading=loading.then(()=>fn(file)).catch(e=>{ console.error(e); fail(T('讀不到這個檔案：','Could not read this file: ')+(e.message||e)); }); };
 // 失敗就退回起始畫面，把原因寫在拖曳區下方（比 alert 好找，也還留在可以再拖一次的地方）
 const fail = m => { err.textContent=m; err.classList.add('bad'); drop.classList.remove('hide'); out.innerHTML=''; };
-f.onchange = e => { take(e.target.files[0]); };
+f.onchange = e => { take(e.target.files[0]); f.value=''; };   // 清掉才能再選同一個檔（失敗重試、從頭來過）
 
 // ── 起始畫面的拖曳區：載入成功才收起，失敗留在原地顯示原因 ──
 const take = file => {
   if(!file) return;
+  if(!/\.(pdf|json)$/i.test(file.name)){
+    const m=T(`「${file.name}」不是 PDF 或自由編輯存檔（.json）`,`"${file.name}" is not a PDF or a free-edit save (.json)`);
+    err.classList.add('bad'); err.textContent=m;
+    return drop.classList.contains('hide') ? alert(m) : undefined;   // 起始畫面收起來時看不到 err
+  }
   // 檔名顯示在「開啟檔案」右邊。原生 file input 的寬度會跟著檔名跑，長檔名會把工具列撐歪，
   // 所以檔名自己一格、太長就截字，完整名稱留在 title
   fname.textContent = file.name; fname.title = file.name;
-  if(/\.json$/i.test(file.name)) return loadSaved(file);          // 自由編輯的存檔
-  if(!/\.pdf$/i.test(file.name)){ err.classList.add('bad'); return err.textContent=T(`「${file.name}」不是 PDF 或自由編輯存檔（.json）`,`"${file.name}" is not a PDF or a free-edit save (.json)`); }
+  if(/\.json$/i.test(file.name)){ buf=null; return queueLoad(loadSaved, file); }   // 自由編輯的存檔
   // 大檔要跑好幾秒（260 頁實測 6.4s），沒回饋會像當掉。成功時 drop 收起、失敗時 fail() 覆寫
   err.classList.remove('bad'); err.textContent=T(`讀取中…（${file.name}）`,`Loading… (${file.name})`); buf=file; queueLoad();
 };
@@ -528,7 +534,7 @@ spread.onchange = () => {
   buf && queueLoad();
 };
 sink.onchange = () => units.length && render();
-// 合計離地線＝合計／總計列離地線留多少 pt（0 只是「還沒預設過」，見 relayout()；真的想貼齊下邊界就手動填 0）
+// 合計離地線＝合計／總計列離地線留多少 pt；沒手動填過就跟著每份檔的列高走（見 relayout()）
 sinkGap.oninput = () => { SINKGAP=+sinkGap.value||0; sinkGapTouched=true; units.length && render(); };
 padT.oninput = padB.oninput = () => { PADT=+padT.value||0; PADB=+padB.value||0; units.length && relayout(); };
 // 註起始＝表尾註整段距「其它頁的地線」再偏移幾 pt（0＝最後一列下緣貼齊那條線）；
@@ -544,8 +550,12 @@ avgAll.onclick = () => { const on=avgPg.size<breaks.length; avgPg.clear();
   if(on) breaks.forEach((_,i)=>avgPg.add(i)); render(); };
 editMode.onchange = () => { document.body.classList.toggle('edit', editMode.checked); units.length && render(); };
 
-async function load(){
-  const doc = await U.getDocument({ data: await buf.arrayBuffer(), isEvalSupported: false }).promise;
+// 用完就關：每次 getDocument() 都開一條新的 worker，不關的話換檔、切對開、改起始頁各多留一條
+async function load(file){
+  const task = U.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false });
+  try{ await loadDoc(await task.promise); } finally{ task.destroy(); }
+}
+async function loadDoc(doc){
   srcFonts.clear(); fontWarned=false; paleV=[];
   // body.free 決定側欄顯示哪一組。原本只在 freeMode.onchange 設定，瀏覽器重新整理後
   // 還原勾選狀態不會觸發 change，會排出自由編輯版面卻套著表格模式的側欄。
@@ -568,11 +578,11 @@ async function load(){
       markBold(c, await synthBold(pg));    // 合成粗體（Tr=2）——字型名判斷不到
       // 原檔把跨頁折線的那一行整句畫在左半頁、靠頁面邊界裁掉右邊；pdf.js 抽字不吃裁切，
       // 那截看不見的字會留下來，對開併版時正好疊在右半頁自己的字上（固資成本效益的表尾註）。
-      // 右緣外的字在原檔本來就印不出來，直接丟掉。
-      txt.push(...markPale(lines(c, H, fonts(pg,c)), await pale(pg))
-        .map(r=>Object.assign(r.filter(s=>s.x+(s.w||0) <= pageW+1),{y:r.y}))
+      // 右緣外的字在原檔本來就印不出來，直接丟掉。左緣同理：右半頁 x<0 的殘字會跑到左頁右緣（用人費用的「金」）。
+      txt.push(...markPale(lines(c, vp, fonts(pg,c)), await pale(pg))
+        .map(r=>Object.assign(r.filter(s=>s.x >= -1 && s.x+(s.w||0) <= pageW+1),{y:r.y}))
         .filter(r=>r.length).map(r=>shift(r,dx)));
-      fr.push(...(await getFrame(pg,H)).map(l=>({...l, x:l.x+dx})));
+      fr.push(...(await getFrame(pg,vp)).map(l=>({...l, x:l.x+dx})));
     }
     W = pageW*N;
     // 每頁的地線各自量：末頁常把地線往上收，好在下面空出表尾註的位置
@@ -738,7 +748,7 @@ function relayout(){
   if(!minLH){ minLH=+(LH*.6).toFixed(1); minLh.value=minLH; }
   // 合計離地線預設半個列高：貼齊下邊界（2pt）的話合計那列幾乎壓在地線上，
   // 半個列高留得出一般表格該有的空隙；填 0 就是只留下邊界，填過就不再套預設
-  if(!SINKGAP && !sinkGapTouched){ SINKGAP=+Math.max(4, LH*.5).toFixed(1); sinkGap.value=SINKGAP; }
+  if(!sinkGapTouched){ SINKGAP=+Math.max(4, LH*.5).toFixed(1); sinkGap.value=SINKGAP; }
   render();
 }
 
@@ -782,7 +792,8 @@ const srcStack = sf => {
 // 整份字型覆蓋：選了之後全部字用同一套（Windows／Mac 看到的結果一致）；''＝原樣
 let fontAll='';
 // 字型優先序：整份指定（fontAll）＞ 自由編輯換的字型（f）＞ 原檔字型（sf）＞ 襯線分類
-const segFont = s => fontAll ? famOf(fontAll) : (s.f ? famOf(s.f) : (srcStack(s.sf) || (s.s ? 'var(--serif)' : '')));
+// 自由編輯裡 fontAll 已經寫成每段的 f，再優先套一次會讓單獨換字型沒反應
+const segFont = s => fontAll && !freeMode.checked ? famOf(fontAll) : (s.f ? famOf(s.f) : (srcStack(s.sf) || (s.s ? 'var(--serif)' : '')));
 
 // Word 對沒有粗體字面的字型（標楷體 DFKaiShu-SB-Estd-BF）用「填色＋描邊」做合成粗體，
 // 也就是文字繪製模式 Tr=2。字型名裡沒有 Bold，只看名字會把整份公文的粗體標題判成細體。
@@ -822,9 +833,10 @@ function markBold(c, flags){
   return c;
 }
 
-function lines(c,H,ft={}){
+function lines(c,vp,ft={}){
+  const m=pageM(vp), H=vp.height, at=(i,k)=>m[k]*i.transform[4]+m[k+2]*i.transform[5]+m[k+4];
   const its=c.items.filter(i=>i.str.trim())
-    .map(i=>({x:i.transform[4], y:H-i.transform[5], t:normCJK(i.str), w:i.width,
+    .map(i=>({x:at(i,0), y:H-at(i,1), t:normCJK(i.str), w:i.width,
               b:((ft[i.fontName]||{}).b||i.__b)?1:0, s:(ft[i.fontName]||{}).s?1:0, sf:(ft[i.fontName]||{}).f||'',
               sz:Math.hypot(i.transform[2],i.transform[3])}))
     .sort((a,b)=>a.y-b.y);
@@ -839,6 +851,9 @@ function lines(c,H,ft={}){
   }
   return out.map(r=>Object.assign(r.segs.sort((a,b)=>a.x-b.x),{y:r.y}));
 }
+// PDF 原始座標 → 使用者看到的那一頁（仍是 y 向上）。CropBox 原點不在 0、或頁面帶 /Rotate 時，
+// 直接用原始座標會整份平移或轉 90 度。一般頁面這裡是單位矩陣，結果不變
+const pageM=vp=>{ const [a,b,c,d,e,f]=vp.transform; return [a,-b,c,-d,e,vp.height-f]; };
 const shift=(r,dx)=>Object.assign(r.map(s=>({...s,x:s.x+dx})),{y:r.y});
 // 分列門檻：至少 3pt，字級大的表就跟著放寬到半個字級
 const rowTol=(a,b)=>Math.max(3, Math.max(a||0,b||0)*.5);
@@ -856,8 +871,8 @@ function merge(rs){
 }
 
 // 取頁面框線（水平/垂直的直線段）
-async function getFrame(pg,H){
-  const ops=await pg.getOperatorList(), OPS=U.OPS, out=[];
+async function getFrame(pg,vp){
+  const ops=await pg.getOperatorList(), OPS=U.OPS, out=[], H=vp.height;
   // 路徑座標在目前的 CTM 之下，得自己追 transform / save / restore
   // lw 預設 1（PDF 規格的預設線寬）。用 0.5 的話，沒下 setLineWidth 的檔（例：03-參考-OF-01-主要營運）
   // 天地線的兩道 1pt 相接線會因為厚度算太細而併不起來，變成裂開的兩條細線。
@@ -867,7 +882,7 @@ async function getFrame(pg,H){
   // 兩種都看不見（把該頁點陣化，那一欄 8869 個取樣像素深色 0 個），不看顏色就會逐列疊成
   // 一條原檔沒有的粗黑柱。門檻 230 與白字門檻的預設值同義：亮到這個程度就當它沒畫。
   const LIGHT=230, isLight=c=>Math.min(c[0],c[1],c[2])>=LIGHT;
-  let m=[1,0,0,1,0,0], stack=[], lw=1, fc=[0,0,0];
+  let m=pageM(vp), stack=[], lw=1, fc=[0,0,0];
   const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1], a[1]*b[0]+a[3]*b[1],
                     a[0]*b[2]+a[2]*b[3], a[1]*b[2]+a[3]*b[3],
                     a[0]*b[4]+a[2]*b[5]+a[4], a[1]*b[4]+a[3]*b[5]+a[5]];
@@ -972,9 +987,9 @@ const snap=()=>({u:units.map(u=>[...u]), b:breaks.slice(), h:head.map(p=>[...p])
 const push=()=>{ undoS.push(snap()); redoS=[]; if(undoS.length>100) undoS.shift(); };
 // locks 以 unit 索引記，跟著 breaks 一起還原，不然復原後鎖會指到不存在的分頁點
 function restore(s){ units=s.u; breaks=s.b; head=s.h; note=s.n;
-  locks.clear(); s.l.forEach(b=>locks.add(b)); sel.clear(); render(); }
-function undo(){ if(!undoS.length) return; redoS.push(snap()); restore(undoS.pop()); }
-function redo(){ if(!redoS.length) return; undoS.push(snap()); restore(redoS.pop()); }
+  locks.clear(); s.l.forEach(b=>locks.add(b)); sel.clear(); selSeg.clear(); render(); }
+function undo(){ if(freeMode.checked) return fundoF(); if(!undoS.length) return; redoS.push(snap()); restore(undoS.pop()); }
+function redo(){ if(freeMode.checked) return fredoF(); if(!redoS.length) return; undoS.push(snap()); restore(redoS.pop()); }
 // 焦點在輸入框／編輯中的格子時，⌘Z 是還原那格的打字，不該把整份版面倒回去
 const inField = () => { const a=document.activeElement;
   return !!a && (a.isContentEditable || /INPUT|SELECT|TEXTAREA/.test(a.tagName)); };
@@ -1023,7 +1038,7 @@ function capEnds(ls){
   });
 }
 function status(){
-  msg.textContent=T(`${nlines(0,units.length)} 列 / 每頁上限 ${perPage} 列`,`${nlines(0,units.length)} rows / max ${perPage} per page`)
+  msg.textContent=T(`${nlines(0,units.length)} 列 / 每頁上限 ${perPage} 列`,`${nlines(0,units.length)} rows / max ${perPage} a page`)
     + (sel.size?T(`　已選 ${sel.size} 列`,` · ${sel.size} rows selected`):'')
     + (selSeg.size?T(`　已選 ${selSeg.size} 格`,` · ${selSeg.size} cells selected`):'')
     + (loadWarn.length?'　⚠ '+loadWarn.join('　⚠ '):'');
@@ -1323,7 +1338,7 @@ function reflowNote(){
   push();
   document.body.appendChild(mEl);
   try{ note[bi]=reflow(blk, noteSrc[bi]); } finally { mEl.remove(); }
-  render();
+  selSeg.clear(); render();
 }
 
 function reflow(blk, base){
@@ -1484,17 +1499,26 @@ fit(0);                     // 開機縮放是 100%，先把「100%」那顆標�
 const THEME_KEY='prs:theme';
 function setTheme(dark){
   document.body.classList.toggle('dark', dark);
-  btheme.textContent = dark ? T('🌙 深色','🌙 Dark') : T('☀ 亮色','☀ Light');
-  try{ localStorage.setItem(THEME_KEY, dark?'dark':'light'); }catch(e){}
+  btheme.textContent = dark ? '🌙' : '☀';
 }
 let themeSaved=null; try{ themeSaved=localStorage.getItem(THEME_KEY); }catch(e){}
 setTheme(themeSaved ? themeSaved==='dark'
                     : matchMedia('(prefers-color-scheme: dark)').matches);   // 沒設定過就跟系統走
-btheme.onclick=()=>setTheme(!document.body.classList.contains('dark'));
+btheme.onclick=()=>{ const dark=!document.body.classList.contains('dark'); setTheme(dark);
+  try{ localStorage.setItem(THEME_KEY, dark?'dark':'light'); }catch(e){} };   // 按過才記；開機就寫的話只有第一次會跟系統走
 sideTog.onclick=()=>{ document.body.classList.toggle('sideOff');
   sideTog.textContent=T(document.body.classList.contains('sideOff')?'▶ 設定':'◀ 設定',
                         document.body.classList.contains('sideOff')?'▶ Settings':'◀ Settings');
   fitMode&&fit(fitMode); };
+
+// 側欄各區的收合狀態。掛在 click 不掛 toggle：toggle 載入時也會來，會把預設值寫死
+const FOLD_KEY='prs:fold';
+let fold={}; try{ fold=JSON.parse(localStorage.getItem(FOLD_KEY))||{}; }catch(e){}
+side.querySelectorAll('details').forEach(d=>{
+  if(d.id in fold) d.open=fold[d.id];
+  d.firstElementChild.onclick=()=>{ fold[d.id]=!d.open;          // 這時還沒切換
+    try{ localStorage.setItem(FOLD_KEY,JSON.stringify(fold)); }catch(e){} };
+});
 
 // ── 檢查：被線壓到的字、原檔的白字／極淡字 ────────────────────────
 // 白字要從 operator list 拿：getTextContent 不帶顏色，而 pdf.js 會把各種顏色空間
@@ -1559,9 +1583,9 @@ function scan(){
     if(!ls.length) return;
     pgEl.querySelectorAll('.seg').forEach(e=>{
       const sc=+(/scaleX\(([\d.]+)\)/.exec(e.style.transform)||[0,1])[1];
-      const h=e.offsetHeight;
+      const h=e.offsetHeight, row=e.closest('.row'), oy=e.offsetTop+(row?row.offsetTop:0);   // 表身的字是相對 .row 定位，線是相對頁
       // 只算字身（上下各留一截行距），再依容許值往內縮，不然貼著欄線的字每一格都會中
-      const x=e.offsetLeft+tol, w=e.offsetWidth*sc-tol*2, y=e.offsetTop+h*.2+tol, hh=h*.65-tol*2;
+      const x=e.offsetLeft+tol, w=e.offsetWidth*sc-tol*2, y=oy+h*.2+tol, hh=h*.65-tol*2;
       if(w<=0||hh<=0) return;
       if(ls.some(([lx,ly,lw,lh])=>lx<x+w && lx+lw>x && ly<y+hh && ly+lh>y)){ e.classList.add('ovl'); n++; }
     });
@@ -1702,7 +1726,7 @@ function edit(el, ev){
       const done=ok=>{
         el.contentEditable='false'; el.classList.remove('editing');
         const t=el.textContent;
-        if(!ok || t===old){ el.textContent=old; if(row) row.draggable=true; return; }
+        if(!ok || t===old){ el.textContent=old; if(row) row.draggable=!editMode.checked; return; }
         push(); setSeg(el.dataset.p, t); render();
       };
       el.onblur=()=>done(true);
@@ -1735,7 +1759,7 @@ function group(){
   breaks=breaks.map(mapB);
   breaks=breaks.filter((b,i)=>b>(i?breaks[i-1]:0));   // 群組跨越分頁時多個 break 會夾到同一格，清掉空頁
   remapLocks(mapB);
-  sel.clear(); render();
+  sel.clear(); selSeg.clear(); render();
 }
 function ungroup(){
   if(!sel.size) return;
@@ -1746,7 +1770,7 @@ function ungroup(){
     const mapB=b=>b>i ? b+(u.length-1) : b;
     breaks=breaks.map(mapB); remapLocks(mapB);
   });
-  sel.clear(); render();
+  sel.clear(); selSeg.clear(); render();
 }
 // unit 索引一變（群組／解群），鎖住的分頁點要跟著平移，只留仍是分頁點的那些
 function remapLocks(mapB){
@@ -1774,13 +1798,15 @@ function bindDrag(){
       paintSel();
     };
     e.ondragstart=()=>dragI=i;
+    e.ondragend=()=>dragI=null;                 // 沒清掉的話，之後從外面丟檔案到列上會被當成拖列
     e.ondragover=ev=>ev.preventDefault();
     e.ondrop=ev=>{
       ev.preventDefault();
-      if(dragI===null||i===dragI) return;
+      const from=dragI; dragI=null;               // 重畫會換掉被拖的元素，dragend 不一定會來
+      if(from===null||i===from) return;
       push();
-      const [u]=units.splice(dragI,1); units.splice(i,0,u);
-      sel.clear(); render();
+      const [u]=units.splice(from,1); units.splice(i,0,u);
+      sel.clear(); selSeg.clear(); render();
     };
   });
 }
@@ -1802,7 +1828,7 @@ const CJK=['微軟正黑體','Microsoft JhengHei','PingFang TC','Heiti TC'];
 function doPrint(){
   if(fontWarned) return print();
   const have=CJK.find(hasFont);
-  const hasCJK=rows.concat(head.flat(),note.flat()).flat().some(t=>/[\u4e00-\u9fff]/.test(t.t||''));
+  const hasCJK=(freeMode.checked ? fpages.flatMap(p=>p.t) : rows.concat(head.flat(),note.flat()).flat()).some(t=>/[\u4e00-\u9fff]/.test(t.t||''));
   const list=[...srcFonts].sort();
   // 純拉丁文件（原檔沒有中文字）不必講中文字型那一行
   const msg=T('輸出的 PDF 不會沿用原檔的內嵌字型，是用本機字型重新排版的：\n\n',
@@ -1885,14 +1911,13 @@ function freeFromLayout(){
       const b=st.fontWeight==='700'?1:0, s=/serif/.test(st.fontFamily)?1:0;
       // 表身的字包在 .row 裡、top 是相對列的，要加上列本身的位置；頁首與註直接掛在頁上
       const par=e.parentElement, dy=par.classList.contains('row')?parseFloat(par.style.top):0;
-      const o={ x:parseFloat(st.left), y:parseFloat(st.top)+dy+baseOff({sz, b, s, sf:e.dataset.sf||''}),  // 存回基線（ftop 會再減一次）
-                t:e.textContent, sz, b, s, sf:e.dataset.sf||'', w:+e.dataset.w||0 };
+      // 整份字型在一般模式只是顯示覆蓋，進自由編輯要落地成 f，存檔才帶得走
+      const o={ x:parseFloat(st.left), t:e.textContent, sz, b, s, sf:e.dataset.sf||'', f:fontAll||undefined, w:+e.dataset.w||0 };
+      o.y=parseFloat(st.top)+dy+baseOff(o);          // 存回基線（ftop 會再減一次）
       if(e.dataset.lt) o.hid=+e.dataset.lt;
       return o;
     })
   }));
-  // 整份字型在一般模式只是顯示覆蓋，進自由編輯要落地成 f，存檔才帶得走
-  if(fontAll) fpages.forEach(p=>p.t.forEach(s=>s.f=fontAll));
   W=pageW;
   pagesize.textContent=`@page{size:${pageW}pt ${H}pt;margin:0}`;
   renderFree();
@@ -1908,13 +1933,17 @@ function saveFree(){
   a.download=name+'.json';
   a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
 }
+// 存檔可能是別人給的：只有這幾個欄位是文字（輸出時會跳脫），其餘一律轉數字，
+// 不然字串會原樣塞進 style／data-* 屬性，變成可以執行腳本的 HTML
+const SAVED_TEXT=new Set(['t','sf','f','name']);
 async function loadSaved(file){
-  let d; try{ d=JSON.parse(await file.text()); }catch(e){ return fail(T('這個 .json 讀不出來：','Could not read this .json: ')+e.message); }
-  if(!d || !Array.isArray(d.fpages) || !d.fpages.length) return fail(T(`「${file.name}」不是自由編輯的存檔`,`"${file.name}" is not a free-edit save`));
+  let d; try{ d=JSON.parse(await file.text(), (k,v)=>typeof v==='string' && !SAVED_TEXT.has(k) ? +v||0 : v); }catch(e){ return fail(T('這個 .json 讀不出來：','Could not read this .json: ')+e.message); }
+  if(!Array.isArray(d?.fpages) || !d.fpages.length || !d.fpages.every(p=>Array.isArray(p?.t) && Array.isArray(p.l))) return fail(T(`「${file.name}」不是自由編輯的存檔`,`"${file.name}" is not a free-edit save`));
   fpages=d.fpages; pageW=W=d.pageW||fpages[0].w; H=d.H||fpages[0].h;
   // 舊存檔可能存了部首字元，讀回時一併正規化
-  fpages.forEach(p=>p.t.forEach(s=>s.t=normCJK(s.t)));
-  buf=null; freeName=d.name||file.name;
+  fpages.forEach(p=>p.t.forEach(s=>{ s.t=normCJK(String(s.t??'')); s.sf=String(s.sf||''); }));
+  srcFonts.clear(); fontWarned=false; paleV=[];      // 上一份檔留下來的
+  freeName=d.name||file.name;
   freeMode.checked=true; document.body.classList.add('free');
   fsels.clear(); fundoS=[]; fredoS=[];
   pagesize.textContent=`@page{size:${pageW}pt ${H}pt;margin:0}`;
@@ -1935,8 +1964,8 @@ async function loadFree(doc){
     const w=vp.width, h=vp.height;
     const c=await pg.getTextContent();
     await pg.getOperatorList();                       // 跑過才拿得到字型（粗體／襯線）
-    const t=[].concat(...markPale(lines(c, h, fonts(pg,c)), await pale(pg))).map(s=>({...s}));
-    fpages.push({w, h, t, l:await getFrame(pg,h)});
+    const t=[].concat(...markPale(lines(c, vp, fonts(pg,c)), await pale(pg))).map(s=>({...s, f:fontAll||undefined}));
+    fpages.push({w, h, t, l:await getFrame(pg,vp)});
   }
   pageW=fpages[0].w; W=pageW; H=fpages[0].h;
   pagesize.textContent=`@page{size:${pageW}pt ${H}pt;margin:0}`;
@@ -1987,7 +2016,7 @@ function paintFsel(){
   fnEd.style.opacity=ts.length?1:.35; fontSel.disabled=!ts.length;
   const fs=new Set(ts.map(id=>fobj(id).f||''));
   fontSel.value = fs.size===1 ? [...fs][0] : '';        // 多選字型不一致時留空白，選了才一起套
-  delObj.disabled=!fsels.size; fbu.disabled=!fundoS.length; fbr.disabled=!fredoS.length;
+  delObj.disabled=!fsels.size; bu.disabled=!fundoS.length; br.disabled=!fredoS.length;
   if(fpages.length) msg.textContent=msg.textContent.replace(/(　已選 \d+| · \d+ selected)$/,'')+(fsels.size?T(`　已選 ${fsels.size}`,` · ${fsels.size} selected`):'');
 }
 
@@ -2134,10 +2163,11 @@ function freeEdit(el){
 }
 
 const only = () => fsels.size===1 ? fobj([...fsels][0]) : null;
-lnLen.oninput = () => { const o=only(); if(!o||o.sz) return; const v=Math.max(0,+lnLen.value||0);
+// 清空重打時會先經過空字串／0，那一刻不能套用：線長變 0 就分不出橫線直線，下一個數字會寫到另一個方向去
+lnLen.oninput = () => { const o=only(), v=+lnLen.value; if(!o||o.sz||!(v>0)) return;
   fpush(); if(o.w) o.w=v; else o.h=v; renderFree(); };
-lnTh.oninput = () => { const o=only(); if(!o||o.sz) return;
-  fpush(); o.t=Math.max(.25,+lnTh.value||.5); renderFree(); };
+lnTh.oninput = () => { const o=only(), v=+lnTh.value; if(!o||o.sz||!(v>0)) return;
+  fpush(); o.t=Math.max(.25,v); renderFree(); };
 delObj.onclick = () => {
   if(!fsels.size) return;
   fpush();

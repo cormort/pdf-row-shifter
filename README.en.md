@@ -63,7 +63,10 @@ The choice is remembered in `localStorage`.
 - **Align**: ⌥ (Option) click to select cells, then left / centre / right / distribute horizontally /
   centre between column rules.
 - **Undo / Redo**: ⌘Z, ⇧⌘Z (Ctrl+Z, Ctrl+Shift+Z on Windows). The key labels in the interface switch
-  by platform automatically.
+  by platform automatically. Table mode and free edit share the
+  same toolbar buttons, each undoing its own actions.
+- **Side panel**: sections collapse (remembered in `localStorage`); the rarely touched "Layout" and
+  "Find & check" start collapsed, and fields that do not apply right now stay hidden.
 - **Faithful reproduction**: the source file's bold, font family (Chinese in a gothic face, numbers in
   Times) and rule widths are kept; text is positioned from a measured baseline and corrected against
   the source widths, so it never runs over a column rule.

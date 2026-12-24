@@ -11,6 +11,7 @@
 | `selfcheck.py` | 對 `en/` 逐份跑 7 項檢查，全過才 `OVERALL: PASS` |
 | `clipscan.py` | 單獨使用：掃一批 PDF，找畫在頁面外被裁切的字 |
 | `baseline-check.js` | 在瀏覽器裡量每份 PDF 最後一列的基線有沒有越過地線 |
+| `regress-check.js` | 在瀏覽器裡重跑曾經壞過的操作（跑法同上，`await regress()`，全部 `true` 就是過） |
 | `sink-before.jpg` / `sink-after.jpg` | 「合計沉到地線下面」那個 bug 的修正前後對照截圖 |
 
 ## 怎麼跑
