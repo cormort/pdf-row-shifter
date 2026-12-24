@@ -117,7 +117,7 @@ following must hold:
 | Keep only lengths > 2pt | Filters out marker dots | 0 lines wrongly dropped |
 | A fill brighter than 230 is not a line | Too light to see means it was never drawn | 174 dropped per page in Apple's FY24 Q4 |
 | A path followed by `clip` / `endPath` is not a line | That is a clipping region and is never painted | 1,427 per page in Apple's file |
-| A rectangle counts as a line only if its short side is ≤ 2pt | Both sides > 2 means a filled block, discarded | 34 filled blocks dropped (44×17, 143×16), all fills |
+| A rectangle counts as a line only if its short side is ≤ 4pt | Both sides > 4 means a filled block, discarded | 34 filled blocks dropped (44×17, 143×16), all fills |
 | Merge only when thicknesses touch / overlap and the lengths intersect | Two touching 1pt lines merge into one 2pt line | assumes the width is correct |
 | A spanning line must cover 90% of the table width | Used to pin down the top/bottom rules and the header cut | held for all 13 files; the fallback was never used |
 | Deciding "is this a table at all" needs a horizontal over 80% of the page width | Below that, the borderless path is taken | see below |
