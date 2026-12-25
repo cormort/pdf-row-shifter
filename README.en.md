@@ -30,7 +30,8 @@ The choice is remembered in `localStorage`.
   never split by a page break (for project names that wrap across lines).
 - **Automatic leading**: rows on every page but the last are spread evenly down to the bottom of the
   table body, so removing or inserting rows never leaves an odd gap at the foot; when overfull they
-  compress proportionally and never cross the bottom rule.
+  compress proportionally and never cross the bottom rule. With "even row height" on, the last page
+  goes no wider than the page before it, so a handful of leftover rows is not stretched over a full sheet.
 - **Spreads**: tick it and odd pages (left half) plus even pages (right half) are edited as one
   layout, then split back into two A4 sheets at print time, with page numbers renumbered per side.
 - **Footnotes**: detected and lifted out automatically, so they never take part in pagination as data
